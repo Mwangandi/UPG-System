@@ -1,0 +1,331 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports & Analytics - UPG Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-chart-bar"></i> {{ page_title }}</h1>
+    <a href="{% url 'reports:custom_report_builder' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Generate Report
+    </a>
+</div>
+
+<!-- Key Metrics Overview -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card stat-card-blue">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h3>{{ reports_data.total_households }}</h3>
+                    <p class="mb-0">Total Households</p>
+                </div>
+                <div class="align-self-center">
+                    <i class="fas fa-home fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card stat-card-green">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h3>{{ reports_data.active_programs }}</h3>
+                    <p class="mb-0">Active Programs</p>
+                </div>
+                <div class="align-self-center">
+                    <i class="fas fa-play-circle fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card stat-card-orange">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h3>{{ reports_data.graduated_programs }}</h3>
+                    <p class="mb-0">Graduated</p>
+                </div>
+                <div class="align-self-center">
+                    <i class="fas fa-graduation-cap fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <h3>{{ reports_data.total_business_groups }}</h3>
+                    <p class="mb-0">Business Groups</p>
+                </div>
+                <div class="align-self-center">
+                    <i class="fas fa-users fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Categories -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-home"></i> Household Reports</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'reports:download_household_report' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Household Registration Report</h6>
+                            <div>
+                                <span class="badge bg-success me-1"><i class="fas fa-file-csv"></i> CSV</span>
+                            </div>
+                        </div>
+                        <p class="mb-1 small text-muted">Complete list of registered households with demographics</p>
+                    </a>
+                    <a href="{% url 'reports:download_household_pdf_report' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Household Report with Charts</h6>
+                            <div>
+                                <span class="badge bg-danger"><i class="fas fa-file-pdf"></i> PDF</span>
+                            </div>
+                        </div>
+                        <p class="mb-1 small text-muted">Visual report with pie charts and village distribution</p>
+                    </a>
+                    <a href="{% url 'reports:download_ppi_report' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">PPI Assessment Report</h6>
+                            <span class="badge bg-success"><i class="fas fa-file-csv"></i> CSV</span>
+                        </div>
+                        <p class="mb-1 small text-muted">Poverty Probability Index scores and classifications</p>
+                    </a>
+                    <a href="{% url 'reports:download_program_participation_report' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Program Participation Report</h6>
+                            <span class="badge bg-success"><i class="fas fa-file-csv"></i> CSV</span>
+                        </div>
+                        <p class="mb-1 small text-muted">Household participation in UPG programs</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-users"></i> Business & Groups Reports</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'reports:download_business_groups_report' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Business Groups Report</h6>
+                            <span class="badge bg-success"><i class="fas fa-file-csv"></i> CSV</span>
+                        </div>
+                        <p class="mb-1 small text-muted">Formation, membership, and progress</p>
+                    </a>
+                    <a href="{% url 'reports:download_business_groups_pdf_report' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Business Groups with Charts</h6>
+                            <span class="badge bg-danger"><i class="fas fa-file-pdf"></i> PDF</span>
+                        </div>
+                        <p class="mb-1 small text-muted">Visual report with business type distribution</p>
+                    </a>
+                    <a href="{% url 'reports:download_savings_groups_report' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Savings Groups Report</h6>
+                            <span class="badge bg-success"><i class="fas fa-file-csv"></i> CSV</span>
+                        </div>
+                        <p class="mb-1 small text-muted">BSG savings, loans, and financial activities</p>
+                    </a>
+                    <a href="{% url 'reports:download_savings_groups_pdf_report' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Savings Groups with Summary</h6>
+                            <span class="badge bg-danger"><i class="fas fa-file-pdf"></i> PDF</span>
+                        </div>
+                        <p class="mb-1 small text-muted">Visual report with savings totals</p>
+                    </a>
+                    <a href="{% url 'reports:download_grants_report' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Grants Report</h6>
+                            <span class="badge bg-success"><i class="fas fa-file-csv"></i> CSV</span>
+                        </div>
+                        <p class="mb-1 small text-muted">SB and PR grant allocations</p>
+                    </a>
+                    <a href="{% url 'reports:download_grants_pdf_report' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Grants Report with Charts</h6>
+                            <span class="badge bg-danger"><i class="fas fa-file-pdf"></i> PDF</span>
+                        </div>
+                        <p class="mb-1 small text-muted">Visual report with status distribution pie chart</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chalkboard-teacher"></i> Training & Mentoring Reports</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'reports:download_training_report' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Training Attendance Report</h6>
+                            <small><i class="fas fa-file-csv text-success"></i> CSV</small>
+                        </div>
+                        <p class="mb-1">Training session attendance and completion rates</p>
+                    </a>
+                    <a href="{% url 'reports:mentoring_activities_dashboard' %}" class="list-group-item list-group-item-action list-group-item-primary">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1"><i class="fas fa-chart-line me-2"></i>Mentoring Activities Dashboard</h6>
+                            <small><i class="fas fa-eye"></i> View</small>
+                        </div>
+                        <p class="mb-1">Interactive dashboard with charts and visualizations</p>
+                    </a>
+                    <a href="{% url 'reports:download_mentoring_report' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Mentoring Activities Report</h6>
+                            <small><i class="fas fa-file-csv text-success"></i> CSV</small>
+                        </div>
+                        <p class="mb-1">Mentor visits, phone calls, and progress tracking</p>
+                    </a>
+                    <a href="{% url 'reports:download_mentoring_pdf_report' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Mentoring Activities PDF Report</h6>
+                            <small><i class="fas fa-file-pdf text-danger"></i> PDF</small>
+                        </div>
+                        <p class="mb-1">Printable PDF report with statistics and tables</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-chart-line"></i> Analytics & Performance</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'reports:performance_dashboard' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Program Performance Dashboard</h6>
+                            <small><i class="fas fa-eye"></i></small>
+                        </div>
+                        <p class="mb-1">Key performance indicators and program outcomes</p>
+                    </a>
+                    <a href="{% url 'reports:download_geographic_report' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Geographic Analysis Report</h6>
+                            <small><i class="fas fa-download"></i></small>
+                        </div>
+                        <p class="mb-1">Program distribution by villages and subcounties</p>
+                    </a>
+                    <a href="{% url 'reports:custom_report_builder' %}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Custom Report Builder</h6>
+                            <small><i class="fas fa-cogs"></i></small>
+                        </div>
+                        <p class="mb-1">Create custom reports with selected parameters</p>
+                    </a>
+                    <a href="{% url 'reports:comparative_report' %}" class="list-group-item list-group-item-action list-group-item-primary">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1"><i class="fas fa-balance-scale me-2"></i>Comparative Reports</h6>
+                            <div>
+                                <span class="badge bg-primary">NEW</span>
+                            </div>
+                        </div>
+                        <p class="mb-1">Compare metrics across months, quarters, and years (PDF)</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Export Actions -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="fas fa-bolt"></i> Quick Export</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3 mb-2">
+                <a href="{% url 'reports:download_household_report' %}" class="btn btn-outline-primary w-100">
+                    <i class="fas fa-file-csv"></i> Households (CSV)
+                </a>
+            </div>
+            <div class="col-md-3 mb-2">
+                <a href="{% url 'reports:download_business_groups_report' %}" class="btn btn-outline-success w-100">
+                    <i class="fas fa-file-csv"></i> Business Groups (CSV)
+                </a>
+            </div>
+            <div class="col-md-3 mb-2">
+                <a href="{% url 'reports:download_grants_report' %}" class="btn btn-outline-warning w-100">
+                    <i class="fas fa-file-csv"></i> Grants (CSV)
+                </a>
+            </div>
+            <div class="col-md-3 mb-2">
+                <a href="{% url 'reports:download_comprehensive_pdf_report' %}" class="btn btn-danger w-100">
+                    <i class="fas fa-file-pdf"></i> Full Report (PDF)
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if mentor_logs_visible %}
+<!-- Mentoring Stats Card -->
+<div class="card mt-4">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0"><i class="fas fa-user-friends"></i> Mentoring Activity Summary</h5>
+    </div>
+    <div class="card-body">
+        <div class="row text-center">
+            <div class="col-md-3">
+                <h3 class="text-primary">{{ reports_data.total_house_visits|default:0 }}</h3>
+                <p class="text-muted mb-0">Total House Visits</p>
+            </div>
+            <div class="col-md-3">
+                <h3 class="text-success">{{ reports_data.total_phone_calls|default:0 }}</h3>
+                <p class="text-muted mb-0">Total Phone Calls</p>
+            </div>
+            <div class="col-md-3">
+                <h3 class="text-warning">{{ reports_data.recent_house_visits|default:0 }}</h3>
+                <p class="text-muted mb-0">Visits (Last 30 Days)</p>
+            </div>
+            <div class="col-md-3">
+                <h3 class="text-info">{{ reports_data.recent_phone_calls|default:0 }}</h3>
+                <p class="text-muted mb-0">Calls (Last 30 Days)</p>
+            </div>
+        </div>
+        <hr>
+        <div class="text-center">
+            <a href="{% url 'reports:mentoring_activities_dashboard' %}" class="btn btn-info">
+                <i class="fas fa-chart-line"></i> View Detailed Dashboard
+            </a>
+            <a href="{% url 'reports:download_mentoring_pdf_report' %}" class="btn btn-outline-danger ms-2">
+                <i class="fas fa-file-pdf"></i> Download PDF Report
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if scope_message %}
+<div class="alert alert-info mt-4">
+    <i class="fas fa-info-circle"></i> {{ scope_message }}
+</div>
+{% endif %}
+{% endblock %}

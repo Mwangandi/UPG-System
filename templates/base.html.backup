@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}UPG Management System{% endblock %}</title>
+
+    <!-- Bootstrap 5.3.0 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6.4.0 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+        }
+        .sidebar {
+            min-height: 100vh;
+            background-color: #f8f9fa;
+        }
+        .content-wrapper {
+            padding: 20px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .stat-card-green {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        .stat-card-orange {
+            background: linear-gradient(135deg, #fd746c 0%, #ff9068 100%);
+        }
+        .stat-card-blue {
+            background: linear-gradient(135deg, #007bff 0%, #6610f2 100%);
+        }
+        .nav-link.active {
+            background-color: #007bff !important;
+            color: white !important;
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 991.98px) {
+            .content-wrapper {
+                padding: 10px;
+            }
+
+            .navbar-brand {
+                font-size: 1rem;
+            }
+
+            .navbar-collapse {
+                background-color: #343a40;
+                padding: 10px;
+                margin-top: 10px;
+                border-radius: 5px;
+            }
+
+            .navbar-nav .nav-link {
+                padding: 10px 15px;
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+            }
+
+            .navbar-nav .nav-link:last-child {
+                border-bottom: none;
+            }
+
+            /* Make tables responsive */
+            .table-responsive {
+                display: block;
+                width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+
+            /* Stack cards vertically on mobile */
+            .row > [class*='col-'] {
+                margin-bottom: 15px;
+            }
+
+            /* Adjust button sizes for mobile */
+            .btn {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.875rem;
+            }
+
+            /* Make stat cards more compact */
+            .stat-card {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+        }
+
+        /* Extra small devices (phones, less than 576px) */
+        @media (max-width: 575.98px) {
+            .navbar-brand i {
+                display: none;
+            }
+
+            h1, h2, h3 {
+                font-size: 1.5rem;
+            }
+
+            h4, h5 {
+                font-size: 1.25rem;
+            }
+        }
+
+        /* Ensure tables are always scrollable on small screens */
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'dashboard:dashboard' %}">
+                <i class="fas fa-graduation-cap"></i> UPG Management System
+            </a>
+
+            {% if user.is_authenticated %}
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 d-lg-none">
+                    <!-- Mobile Menu Items -->
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard:dashboard' %}">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+
+                    {% if perms.is_view_only %}
+                    <!-- Executive/CEC Mobile Menu: Only Dashboard and Reports -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'reports:report_list' %}">
+                            <i class="fas fa-chart-bar"></i> Reports
+                        </a>
+                    </li>
+                    {% else %}
+                    <!-- Full Mobile Menu for Non-Executive Users -->
+
+                    {% if perms.can_view_programs %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'programs:program_list' %}">
+                            <i class="fas fa-project-diagram"></i> Programs
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if user.is_superuser or user.role == 'me_staff' or user.role == 'ict_admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'enrollment:dashboard' %}">
+                            <i class="fas fa-user-plus"></i> Enrollment
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if perms.can_view_households %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'households:household_list' %}">
+                            <i class="fas fa-home"></i> Households
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if perms.can_view_business_groups %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'business_groups:group_list' %}">
+                            <i class="fas fa-users"></i> Business Groups
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if perms.can_view_savings_groups %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'savings_groups:savings_list' %}">
+                            <i class="fas fa-piggy-bank"></i> Savings Groups
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if perms.can_view_surveys %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'surveys:survey_list' %}">
+                            <i class="fas fa-poll"></i> Surveys
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'forms:dashboard' %}">
+                            <i class="fas fa-file-alt"></i> Dynamic Forms
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'forms:template_create' %}">
+                            <i class="fas fa-plus"></i> Create New Form
+                        </a>
+                    </li>
+                    {% if user.is_superuser or user.role == 'me_staff' or user.role == 'ict_admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'forms:kobo_webhook_logs' %}">
+                            <i class="fas fa-satellite-dish"></i> Kobo Webhook Logs
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% endif %}
+
+                    {% if perms.can_view_training %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'training:training_list' %}">
+                            <i class="fas fa-chalkboard-teacher"></i> Training
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if perms.can_view_grants %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="grantsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-money-bill-wave"></i> Grants
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="grantsDropdown">
+                            <li><a class="dropdown-item" href="{% url 'grants:grants_dashboard' %}"><i class="fas fa-tachometer-alt me-2"></i>Grants Dashboard</a></li>
+                            <li><a class="dropdown-item" href="{% url 'upg_grants:grant_program_list' %}"><i class="fas fa-hand-holding-usd me-2"></i>Grant Programs</a></li>
+                            <li><a class="dropdown-item" href="{% url 'upg_grants:application_list' %}"><i class="fas fa-file-invoice-dollar me-2"></i>Grant Applications</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'grants:sb_grant_applications' %}"><i class="fas fa-briefcase me-2"></i>SB Grants</a></li>
+                            <li><a class="dropdown-item" href="{% url 'grants:pr_grant_applications' %}"><i class="fas fa-award me-2"></i>PR Grants</a></li>
+                        </ul>
+                    </li>
+                    {% endif %}
+
+                    {% if perms.can_view_reports %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'reports:report_list' %}">
+                            <i class="fas fa-chart-bar"></i> Reports
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if perms.can_manage_bm_cycles %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:bm_cycle_list' %}">
+                            <i class="fas fa-calendar-alt"></i> BM Cycles
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if perms.can_import_esr %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:esr_import_list' %}">
+                            <i class="fas fa-file-import"></i> ESR Import
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if perms.can_view_settings %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'core:mentor_villages_list' %}">
+                            <i class="fas fa-map-marked-alt"></i> Mentor Assignments
+                        </a>
+                    </li>
+                    {% if user.is_superuser or user.role == 'me_staff' or user.role == 'ict_admin' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'settings:kobo_settings' %}">
+                            <i class="fas fa-satellite-dish"></i> KoboToolbox Settings
+                        </a>
+                    </li>
+                    {% endif %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'settings:settings_dashboard' %}">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% endif %}
+                </ul>
+
+                <div class="navbar-nav ms-auto">
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> {{ user.get_full_name|default:user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="fas fa-user"></i> Profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'settings:user_settings' %}"><i class="fas fa-cog"></i> My Settings</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'accounts:logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            {% if user.is_authenticated %}
+            <!-- Sidebar -->
+            <nav class="col-md-2 d-none d-md-block sidebar">
+                <div class="sidebar-sticky pt-3">
+                    <ul class="nav flex-column">
+                        <!-- Dashboard - Available to all authenticated users -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                               href="{% url 'dashboard:dashboard' %}">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </li>
+
+                        {% if perms.is_view_only %}
+                        <!-- Executive/CEC View-Only Menu: Only Dashboard and Reports -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'reports:report_list' %}">
+                                <i class="fas fa-chart-bar"></i> Reports
+                            </a>
+                        </li>
+                        <li class="nav-item mt-3">
+                            <small class="text-muted px-3">
+                                <i class="fas fa-lock me-1"></i> View-Only Access
+                            </small>
+                        </li>
+                        {% else %}
+                        <!-- Full Menu for Non-Executive Users -->
+
+                        <!-- Programs -->
+                        {% if perms.can_view_programs %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'programs:program_list' %}">
+                                <i class="fas fa-project-diagram"></i> Programs
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        <!-- Enrollment -->
+                        {% if user.is_superuser or user.role == 'me_staff' or user.role == 'ict_admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'enrollment:dashboard' %}">
+                                <i class="fas fa-user-plus"></i> Enrollment
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        <!-- Households -->
+                        {% if perms.can_view_households %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'households:household_list' %}">
+                                <i class="fas fa-home"></i> Households
+                                {% if village_info.has_village_restrictions and village_info.assigned_villages_count %}
+                                <span class="badge bg-info ms-1">{{ village_info.assigned_villages_count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        <!-- Business Groups -->
+                        {% if perms.can_view_business_groups %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'business_groups:group_list' %}">
+                                <i class="fas fa-users"></i> Business Groups
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        <!-- Savings Groups -->
+                        {% if perms.can_view_savings_groups %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'savings_groups:savings_list' %}">
+                                <i class="fas fa-piggy-bank"></i> Savings Groups
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        <!-- Surveys & Forms -->
+                        {% if perms.can_view_surveys %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-clipboard-list"></i> Surveys & Forms
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'surveys:survey_list' %}">
+                                    <i class="fas fa-poll"></i> Surveys
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'forms:dashboard' %}">
+                                    <i class="fas fa-file-alt"></i> Dynamic Forms
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'forms:template_create' %}">
+                                    <i class="fas fa-plus"></i> Create New Form
+                                </a></li>
+                                {% if user.is_superuser or user.role == 'me_staff' or user.role == 'ict_admin' %}
+                                <li><a class="dropdown-item" href="{% url 'forms:kobo_webhook_logs' %}">
+                                    <i class="fas fa-satellite-dish"></i> Kobo Webhook Logs
+                                </a></li>
+                                {% endif %}
+                            </ul>
+                        </li>
+                        {% endif %}
+
+                        <!-- Training -->
+                        {% if perms.can_view_training %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'training:training_list' %}">
+                                <i class="fas fa-chalkboard-teacher"></i> Training
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        <!-- Grants -->
+                        {% if perms.can_view_grants %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-money-bill-wave"></i> Grants
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="{% url 'grants:grants_dashboard' %}">
+                                    <i class="fas fa-tachometer-alt me-2"></i>Grants Dashboard
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'upg_grants:grant_program_list' %}">
+                                    <i class="fas fa-hand-holding-usd me-2"></i>Grant Programs
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'upg_grants:application_list' %}">
+                                    <i class="fas fa-file-invoice-dollar me-2"></i>Grant Applications
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'grants:sb_grant_applications' %}">
+                                    <i class="fas fa-briefcase me-2"></i>SB Grants
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% url 'grants:pr_grant_applications' %}">
+                                    <i class="fas fa-award me-2"></i>PR Grants
+                                </a></li>
+                            </ul>
+                        </li>
+                        {% endif %}
+
+                        <!-- Reports -->
+                        {% if perms.can_view_reports %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'reports:report_list' %}">
+                                <i class="fas fa-chart-bar"></i> Reports
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        <!-- BM Cycles -->
+                        {% if perms.can_manage_bm_cycles %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'core:bm_cycle_list' %}">
+                                <i class="fas fa-calendar-alt"></i> BM Cycles
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        <!-- ESR Import -->
+                        {% if perms.can_import_esr %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'core:esr_import_list' %}">
+                                <i class="fas fa-file-import"></i> ESR Import
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        <!-- Mentor Assignments -->
+                        {% if perms.can_view_settings %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'core:mentor_villages_list' %}">
+                                <i class="fas fa-map-marked-alt"></i> Mentor Assignments
+                            </a>
+                        </li>
+
+                        <!-- KoboToolbox Settings - Only for M&E and System Admin -->
+                        {% if user.is_superuser or user.role == 'me_staff' or user.role == 'ict_admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'settings:kobo_settings' %}">
+                                <i class="fas fa-satellite-dish"></i> KoboToolbox Settings
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        <!-- Settings - Last Menu -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'settings:settings_dashboard' %}">
+                                <i class="fas fa-cog"></i> Settings
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% endif %}
+                    </ul>
+                </div>
+            </nav>
+            {% endif %}
+
+            <!-- Main content -->
+            <main role="main" class="{% if user.is_authenticated %}col-md-10 ml-sm-auto{% else %}col-12{% endif %} content-wrapper">
+                <!-- Breadcrumb Navigation -->
+                {% block breadcrumb %}{% endblock %}
+
+                <!-- Toast Notifications (replacing alert-based messages) -->
+                {% include 'includes/toast.html' %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <!-- jQuery 3.7.0 -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js" integrity="sha256-2Pmvv0kuTBOenSvLm6bvfBSSHrUJ+3A7x6P5Ebd07/g=" crossorigin="anonymous"></script>
+    <!-- Bootstrap 5.3.0 JS (Standardized) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js 4.4.1 for Dashboard Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <!-- Confirmation Modal Component -->
+    {% include 'includes/confirm_modal.html' %}
+
+    <!-- Loading Spinner Component -->
+    {% include 'includes/loading_spinner.html' %}
+
+    <!-- CSRF Token Setup for AJAX -->
+    <script>
+    // Setup CSRF token for all AJAX requests
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    $.ajaxSetup({
+        beforeSend: function(xhr, settings) {
+            if (!(/^http:.*/.test(settings.url) || /^https:.*/.test(settings.url))) {
+                // Only send the token to relative URLs i.e. locally.
+                xhr.setRequestHeader("X-CSRFToken", csrftoken);
+            }
+        }
+    });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

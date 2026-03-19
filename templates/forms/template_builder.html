@@ -1,0 +1,1294 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title|default:"Form Builder" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ========================================
+       KOBO-STYLE FORM BUILDER
+       Matches KoboToolbox form builder design
+       ======================================== */
+
+    :root {
+        --kobo-primary: #2095f2;
+        --kobo-primary-dark: #1976d2;
+        --kobo-success: #4caf50;
+        --kobo-danger: #f44336;
+        --kobo-warning: #ff9800;
+        --kobo-purple: #9c27b0;
+        --kobo-gray-light: #f5f5f5;
+        --kobo-gray: #9e9e9e;
+        --kobo-gray-dark: #616161;
+        --kobo-border: #e0e0e0;
+        --kobo-text: #212121;
+        --kobo-text-secondary: #757575;
+    }
+
+    /* Page header - Kobo style */
+    .builder-header {
+        background: linear-gradient(135deg, var(--kobo-primary) 0%, var(--kobo-primary-dark) 100%);
+        color: white;
+        padding: 20px 24px;
+        margin: -1rem -1rem 1.5rem -1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .builder-header h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 500;
+    }
+
+    .builder-header p {
+        margin: 4px 0 0 0;
+        opacity: 0.9;
+        font-size: 14px;
+    }
+
+    .builder-header .btn {
+        border: none;
+    }
+
+    .builder-header .btn-light {
+        background: rgba(255,255,255,0.9);
+        color: var(--kobo-primary-dark);
+    }
+
+    .builder-header .btn-success {
+        background: var(--kobo-success);
+    }
+
+    /* Field Palette - Kobo style */
+    .field-palette {
+        background: #fff;
+        border: 1px solid var(--kobo-border);
+        border-radius: 8px;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .palette-header {
+        background: var(--kobo-gray-light);
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--kobo-border);
+        font-weight: 500;
+        color: var(--kobo-text);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .palette-body {
+        padding: 16px;
+        max-height: calc(100vh - 250px);
+        overflow-y: auto;
+    }
+
+    .field-category {
+        margin-bottom: 20px;
+    }
+
+    .field-category-title {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--kobo-text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+        padding-left: 4px;
+    }
+
+    .field-type-btn {
+        display: flex;
+        align-items: center;
+        padding: 10px 12px;
+        margin-bottom: 6px;
+        border: 1px solid var(--kobo-border);
+        background: white;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        width: 100%;
+        text-align: left;
+    }
+
+    .field-type-btn:hover {
+        border-color: var(--kobo-primary);
+        background: #e3f2fd;
+        transform: translateX(4px);
+    }
+
+    .field-type-btn:active {
+        transform: translateX(2px);
+        background: #bbdefb;
+    }
+
+    .field-type-icon {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--kobo-gray-light);
+        border-radius: 6px;
+        margin-right: 12px;
+        color: var(--kobo-primary);
+        font-size: 14px;
+    }
+
+    .field-type-btn:hover .field-type-icon {
+        background: var(--kobo-primary);
+        color: white;
+    }
+
+    .field-type-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--kobo-text);
+    }
+
+    /* Form Canvas - Kobo style */
+    .form-canvas-card {
+        border: none;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .canvas-header {
+        background: var(--kobo-primary);
+        color: white;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .canvas-header h5 {
+        margin: 0;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .canvas-header .field-count {
+        background: rgba(255,255,255,0.2);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+
+    .form-canvas {
+        min-height: 500px;
+        background: #fafafa;
+        padding: 24px;
+    }
+
+    .canvas-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 400px;
+        color: var(--kobo-gray);
+        text-align: center;
+    }
+
+    .canvas-empty i {
+        font-size: 64px;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .canvas-empty h4 {
+        font-weight: 500;
+        color: var(--kobo-text-secondary);
+        margin-bottom: 8px;
+    }
+
+    .canvas-empty p {
+        font-size: 14px;
+        max-width: 300px;
+    }
+
+    /* Form Field Item - Kobo style */
+    .form-field-item {
+        background: white;
+        border: 1px solid var(--kobo-border);
+        border-radius: 8px;
+        padding: 16px 20px;
+        margin-bottom: 12px;
+        position: relative;
+        transition: all 0.15s ease;
+        border-left: 4px solid var(--kobo-primary);
+    }
+
+    .form-field-item:hover {
+        box-shadow: 0 4px 12px rgba(32, 149, 242, 0.15);
+        border-color: var(--kobo-primary);
+    }
+
+    .form-field-item.required {
+        border-left-color: var(--kobo-danger);
+    }
+
+    .field-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .field-type-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        background: var(--kobo-gray-light);
+        color: var(--kobo-primary);
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .field-type-badge i {
+        font-size: 10px;
+    }
+
+    .required-badge {
+        background: #ffebee;
+        color: var(--kobo-danger);
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-left: 8px;
+    }
+
+    .field-actions {
+        display: flex;
+        gap: 4px;
+        opacity: 0;
+        transition: opacity 0.15s;
+    }
+
+    .form-field-item:hover .field-actions {
+        opacity: 1;
+    }
+
+    .field-actions .btn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        font-size: 12px;
+    }
+
+    .field-label {
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--kobo-text);
+        margin-bottom: 4px;
+    }
+
+    .field-name {
+        font-size: 12px;
+        color: var(--kobo-text-secondary);
+        font-family: monospace;
+        background: var(--kobo-gray-light);
+        padding: 2px 8px;
+        border-radius: 4px;
+        display: inline-block;
+    }
+
+    .field-help {
+        font-size: 13px;
+        color: var(--kobo-text-secondary);
+        margin-top: 8px;
+        font-style: italic;
+    }
+
+    .field-choices {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px dashed var(--kobo-border);
+    }
+
+    .field-choices-title {
+        font-size: 11px;
+        color: var(--kobo-text-secondary);
+        margin-bottom: 6px;
+    }
+
+    .field-choice-item {
+        display: inline-block;
+        background: #e3f2fd;
+        color: var(--kobo-primary-dark);
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 12px;
+        margin: 2px 4px 2px 0;
+    }
+
+    /* Settings Panel - Kobo style */
+    .settings-card {
+        border: none;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 16px;
+    }
+
+    .settings-header {
+        background: var(--kobo-gray-light);
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--kobo-border);
+        font-weight: 500;
+        color: var(--kobo-text);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+    }
+
+    .settings-header i {
+        color: var(--kobo-primary);
+    }
+
+    .settings-body {
+        padding: 16px;
+        background: white;
+    }
+
+    .settings-body .form-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--kobo-text);
+        margin-bottom: 6px;
+    }
+
+    .settings-body .form-control,
+    .settings-body .form-select {
+        border-radius: 6px;
+        border: 1px solid var(--kobo-border);
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+
+    .settings-body .form-control:focus,
+    .settings-body .form-select:focus {
+        border-color: var(--kobo-primary);
+        box-shadow: 0 0 0 3px rgba(32, 149, 242, 0.15);
+    }
+
+    .settings-body .form-check-input {
+        width: 18px;
+        height: 18px;
+    }
+
+    .settings-body .form-check-input:checked {
+        background-color: var(--kobo-primary);
+        border-color: var(--kobo-primary);
+    }
+
+    /* Kobo Sync Card */
+    .kobo-sync-card {
+        border-left: 4px solid var(--kobo-success);
+    }
+
+    .kobo-sync-card .settings-header {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .kobo-sync-card .settings-header i {
+        color: var(--kobo-success);
+    }
+
+    .sync-status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .status-never_synced { background: #f5f5f5; color: #757575; }
+    .status-synced { background: #e8f5e9; color: #2e7d32; }
+    .status-sync_pending { background: #fff8e1; color: #f57c00; }
+    .status-sync_failed { background: #ffebee; color: #c62828; }
+    .status-sync_outdated { background: #fff3e0; color: #e65100; }
+
+    /* FA Assignment Card */
+    .fa-assignment-card {
+        border-left: 4px solid var(--kobo-purple);
+    }
+
+    .fa-assignment-card .settings-header {
+        background: #f3e5f5;
+        color: #7b1fa2;
+    }
+
+    .fa-assignment-card .settings-header i {
+        color: var(--kobo-purple);
+    }
+
+    .fa-list {
+        max-height: 200px;
+        overflow-y: auto;
+        border: 1px solid var(--kobo-border);
+        border-radius: 6px;
+        padding: 8px;
+    }
+
+    .fa-list .form-check {
+        padding: 8px 12px;
+        margin: 0;
+        border-radius: 4px;
+        transition: background 0.15s;
+    }
+
+    .fa-list .form-check:hover {
+        background: var(--kobo-gray-light);
+    }
+
+    /* Field Editor Modal - Kobo style */
+    .modal-content {
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        background: var(--kobo-primary);
+        color: white;
+        border: none;
+        padding: 16px 24px;
+    }
+
+    .modal-header .btn-close {
+        filter: brightness(0) invert(1);
+    }
+
+    .modal-body {
+        padding: 24px;
+    }
+
+    .modal-footer {
+        background: var(--kobo-gray-light);
+        border: none;
+        padding: 16px 24px;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .builder-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .palette-body {
+            max-height: 300px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Kobo-style Header -->
+    <div class="builder-header">
+        <div>
+            <h1><i class="fas fa-edit me-2"></i>{{ form_template.name|default:"New Form Template" }}</h1>
+            <p>{{ form_template.description|default:"Build your dynamic form by adding fields from the palette" }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'forms:template_list' %}" class="btn btn-light">
+                <i class="fas fa-arrow-left me-1"></i> Back
+            </a>
+            <button type="button" class="btn btn-success" onclick="saveFormTemplate()">
+                <i class="fas fa-save me-1"></i> Save Form
+            </button>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Field Palette -->
+        <div class="col-lg-3 col-md-4 mb-4">
+            <div class="field-palette">
+                <div class="palette-header">
+                    <i class="fas fa-th-large"></i>
+                    <span>Add Question</span>
+                </div>
+                <div class="palette-body">
+                    <!-- Text Fields -->
+                    <div class="field-category">
+                        <div class="field-category-title">Text</div>
+                        <button class="field-type-btn" data-type="text">
+                            <div class="field-type-icon"><i class="fas fa-font"></i></div>
+                            <span class="field-type-label">Short Text</span>
+                        </button>
+                        <button class="field-type-btn" data-type="textarea">
+                            <div class="field-type-icon"><i class="fas fa-align-left"></i></div>
+                            <span class="field-type-label">Long Text</span>
+                        </button>
+                        <button class="field-type-btn" data-type="note">
+                            <div class="field-type-icon"><i class="fas fa-sticky-note"></i></div>
+                            <span class="field-type-label">Note</span>
+                        </button>
+                    </div>
+
+                    <!-- Number Fields -->
+                    <div class="field-category">
+                        <div class="field-category-title">Number</div>
+                        <button class="field-type-btn" data-type="number">
+                            <div class="field-type-icon"><i class="fas fa-hashtag"></i></div>
+                            <span class="field-type-label">Integer</span>
+                        </button>
+                        <button class="field-type-btn" data-type="decimal">
+                            <div class="field-type-icon"><i class="fas fa-percentage"></i></div>
+                            <span class="field-type-label">Decimal</span>
+                        </button>
+                        <button class="field-type-btn" data-type="range">
+                            <div class="field-type-icon"><i class="fas fa-sliders-h"></i></div>
+                            <span class="field-type-label">Range</span>
+                        </button>
+                        <button class="field-type-btn" data-type="rating">
+                            <div class="field-type-icon"><i class="fas fa-star"></i></div>
+                            <span class="field-type-label">Rating</span>
+                        </button>
+                    </div>
+
+                    <!-- Date/Time Fields -->
+                    <div class="field-category">
+                        <div class="field-category-title">Date & Time</div>
+                        <button class="field-type-btn" data-type="date">
+                            <div class="field-type-icon"><i class="fas fa-calendar"></i></div>
+                            <span class="field-type-label">Date</span>
+                        </button>
+                        <button class="field-type-btn" data-type="time">
+                            <div class="field-type-icon"><i class="fas fa-clock"></i></div>
+                            <span class="field-type-label">Time</span>
+                        </button>
+                        <button class="field-type-btn" data-type="datetime">
+                            <div class="field-type-icon"><i class="fas fa-calendar-alt"></i></div>
+                            <span class="field-type-label">Date & Time</span>
+                        </button>
+                    </div>
+
+                    <!-- Choice Fields -->
+                    <div class="field-category">
+                        <div class="field-category-title">Select</div>
+                        <button class="field-type-btn" data-type="select">
+                            <div class="field-type-icon"><i class="fas fa-caret-square-down"></i></div>
+                            <span class="field-type-label">Dropdown</span>
+                        </button>
+                        <button class="field-type-btn" data-type="radio">
+                            <div class="field-type-icon"><i class="fas fa-dot-circle"></i></div>
+                            <span class="field-type-label">Single Choice</span>
+                        </button>
+                        <button class="field-type-btn" data-type="checkbox">
+                            <div class="field-type-icon"><i class="fas fa-check-square"></i></div>
+                            <span class="field-type-label">Multiple Choice</span>
+                        </button>
+                        <button class="field-type-btn" data-type="boolean">
+                            <div class="field-type-icon"><i class="fas fa-toggle-on"></i></div>
+                            <span class="field-type-label">Yes / No</span>
+                        </button>
+                        <button class="field-type-btn" data-type="rank">
+                            <div class="field-type-icon"><i class="fas fa-sort-numeric-down"></i></div>
+                            <span class="field-type-label">Ranking</span>
+                        </button>
+                        <button class="field-type-btn" data-type="matrix">
+                            <div class="field-type-icon"><i class="fas fa-th"></i></div>
+                            <span class="field-type-label">Matrix Grid</span>
+                        </button>
+                        <button class="field-type-btn" data-type="cascade">
+                            <div class="field-type-icon"><i class="fas fa-sitemap"></i></div>
+                            <span class="field-type-label">Cascading Select</span>
+                        </button>
+                    </div>
+
+                    <!-- Contact Fields -->
+                    <div class="field-category">
+                        <div class="field-category-title">Contact</div>
+                        <button class="field-type-btn" data-type="phone">
+                            <div class="field-type-icon"><i class="fas fa-phone"></i></div>
+                            <span class="field-type-label">Phone</span>
+                        </button>
+                        <button class="field-type-btn" data-type="email">
+                            <div class="field-type-icon"><i class="fas fa-envelope"></i></div>
+                            <span class="field-type-label">Email</span>
+                        </button>
+                    </div>
+
+                    <!-- Media Fields -->
+                    <div class="field-category">
+                        <div class="field-category-title">Media</div>
+                        <button class="field-type-btn" data-type="image">
+                            <div class="field-type-icon"><i class="fas fa-camera"></i></div>
+                            <span class="field-type-label">Photo</span>
+                        </button>
+                        <button class="field-type-btn" data-type="audio">
+                            <div class="field-type-icon"><i class="fas fa-microphone"></i></div>
+                            <span class="field-type-label">Audio</span>
+                        </button>
+                        <button class="field-type-btn" data-type="background_audio">
+                            <div class="field-type-icon"><i class="fas fa-podcast"></i></div>
+                            <span class="field-type-label">Background Audio</span>
+                        </button>
+                        <button class="field-type-btn" data-type="video">
+                            <div class="field-type-icon"><i class="fas fa-video"></i></div>
+                            <span class="field-type-label">Video</span>
+                        </button>
+                        <button class="field-type-btn" data-type="file">
+                            <div class="field-type-icon"><i class="fas fa-file"></i></div>
+                            <span class="field-type-label">File</span>
+                        </button>
+                    </div>
+
+                    <!-- Special Fields -->
+                    <div class="field-category">
+                        <div class="field-category-title">Location & ID</div>
+                        <button class="field-type-btn" data-type="location">
+                            <div class="field-type-icon"><i class="fas fa-map-marker-alt"></i></div>
+                            <span class="field-type-label">GPS Point</span>
+                        </button>
+                        <button class="field-type-btn" data-type="geotrace">
+                            <div class="field-type-icon"><i class="fas fa-route"></i></div>
+                            <span class="field-type-label">GPS Line/Path</span>
+                        </button>
+                        <button class="field-type-btn" data-type="geoshape">
+                            <div class="field-type-icon"><i class="fas fa-draw-polygon"></i></div>
+                            <span class="field-type-label">GPS Area/Polygon</span>
+                        </button>
+                        <button class="field-type-btn" data-type="barcode">
+                            <div class="field-type-icon"><i class="fas fa-qrcode"></i></div>
+                            <span class="field-type-label">Barcode / QR</span>
+                        </button>
+                        <button class="field-type-btn" data-type="signature">
+                            <div class="field-type-icon"><i class="fas fa-signature"></i></div>
+                            <span class="field-type-label">Signature</span>
+                        </button>
+                    </div>
+
+                    <!-- Advanced Fields -->
+                    <div class="field-category">
+                        <div class="field-category-title">Advanced</div>
+                        <button class="field-type-btn" data-type="calculate">
+                            <div class="field-type-icon"><i class="fas fa-calculator"></i></div>
+                            <span class="field-type-label">Calculate</span>
+                        </button>
+                        <button class="field-type-btn" data-type="hidden">
+                            <div class="field-type-icon"><i class="fas fa-eye-slash"></i></div>
+                            <span class="field-type-label">Hidden Field</span>
+                        </button>
+                        <button class="field-type-btn" data-type="acknowledge">
+                            <div class="field-type-icon"><i class="fas fa-check-circle"></i></div>
+                            <span class="field-type-label">Acknowledge</span>
+                        </button>
+                    </div>
+
+                    <!-- Layout -->
+                    <div class="field-category">
+                        <div class="field-category-title">Layout</div>
+                        <button class="field-type-btn" data-type="section">
+                            <div class="field-type-icon"><i class="fas fa-heading"></i></div>
+                            <span class="field-type-label">Section</span>
+                        </button>
+                        <button class="field-type-btn" data-type="group">
+                            <div class="field-type-icon"><i class="fas fa-layer-group"></i></div>
+                            <span class="field-type-label">Group</span>
+                        </button>
+                        <button class="field-type-btn" data-type="repeat">
+                            <div class="field-type-icon"><i class="fas fa-redo"></i></div>
+                            <span class="field-type-label">Repeat Group</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Canvas -->
+        <div class="col-lg-6 col-md-8 mb-4">
+            <div class="card form-canvas-card">
+                <div class="canvas-header">
+                    <h5><i class="fas fa-file-alt me-2"></i>Form Preview</h5>
+                    <span class="field-count" id="fieldCount">0 questions</span>
+                </div>
+                <div id="formCanvas" class="form-canvas">
+                    <div class="canvas-empty">
+                        <i class="fas fa-hand-pointer"></i>
+                        <h4>Start Building Your Form</h4>
+                        <p>Click on question types from the left panel to add them to your form</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Panel -->
+        <div class="col-lg-3 mb-4">
+            <!-- Form Settings -->
+            <div class="card settings-card">
+                <div class="settings-header">
+                    <i class="fas fa-cog"></i>
+                    <span>Form Settings</span>
+                </div>
+                <div class="settings-body">
+                    <div class="mb-3">
+                        <label class="form-label">Form Name *</label>
+                        <input type="text" class="form-control" id="formName"
+                               value="{{ form_template.name|default:'' }}"
+                               placeholder="Enter form name">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="formDescription" rows="2"
+                                  placeholder="Brief description">{{ form_template.description|default:'' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Form Type</label>
+                        <select class="form-select" id="formType">
+                            <option value="household_survey" {% if form_template.form_type == 'household_survey' %}selected{% endif %}>Household Survey</option>
+                            <option value="business_survey" {% if form_template.form_type == 'business_survey' %}selected{% endif %}>Business Survey</option>
+                            <option value="ppi_assessment" {% if form_template.form_type == 'ppi_assessment' %}selected{% endif %}>PPI Assessment</option>
+                            <option value="baseline_survey" {% if form_template.form_type == 'baseline_survey' %}selected{% endif %}>Baseline Survey</option>
+                            <option value="midline_survey" {% if form_template.form_type == 'midline_survey' %}selected{% endif %}>Midline Survey</option>
+                            <option value="endline_survey" {% if form_template.form_type == 'endline_survey' %}selected{% endif %}>Endline Survey</option>
+                            <option value="training_evaluation" {% if form_template.form_type == 'training_evaluation' %}selected{% endif %}>Training Evaluation</option>
+                            <option value="mentoring_report" {% if form_template.form_type == 'mentoring_report' %}selected{% endif %}>Mentoring Report</option>
+                            <option value="custom_form" {% if form_template.form_type == 'custom_form' %}selected{% endif %}>Custom Form</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" id="formStatus">
+                            <option value="draft" {% if form_template.status == 'draft' %}selected{% endif %}>Draft</option>
+                            <option value="active" {% if form_template.status == 'active' %}selected{% endif %}>Active</option>
+                            <option value="inactive" {% if form_template.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                            <option value="archived" {% if form_template.status == 'archived' %}selected{% endif %}>Archived</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Purpose</label>
+                        <select class="form-select" id="formPurpose" onchange="toggleFieldMapping()">
+                            <option value="general" {% if form_template.form_purpose == 'general' %}selected{% endif %}>General</option>
+                            <option value="new_registration" {% if form_template.form_purpose == 'new_registration' %}selected{% endif %}>New Registration</option>
+                            <option value="program_enrollment" {% if form_template.form_purpose == 'program_enrollment' %}selected{% endif %}>Program Enrollment</option>
+                            <option value="survey" {% if form_template.form_purpose == 'survey' %}selected{% endif %}>Survey</option>
+                            <option value="update_details" {% if form_template.form_purpose == 'update_details' %}selected{% endif %}>Update Details</option>
+                        </select>
+                    </div>
+                    <div id="fieldMappingSection" style="display: {% if form_template.form_purpose and form_template.form_purpose != 'general' %}block{% else %}none{% endif %};">
+                        <div class="mb-2">
+                            <label class="form-label small">ID Field Name</label>
+                            <input type="text" class="form-control form-control-sm" id="mappingIdNumber"
+                                   value="{{ form_template.field_mapping.id_number|default:'' }}"
+                                   placeholder="e.g., national_id">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small">Phone Field Name</label>
+                            <input type="text" class="form-control form-control-sm" id="mappingPhone"
+                                   value="{{ form_template.field_mapping.phone_number|default:'' }}"
+                                   placeholder="e.g., phone_number">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">Village Field Name</label>
+                            <input type="text" class="form-control form-control-sm" id="mappingVillage"
+                                   value="{{ form_template.field_mapping.village|default:'' }}"
+                                   placeholder="e.g., village">
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" id="allowMultipleSubmissions"
+                               {% if form_template.allow_multiple_submissions %}checked{% endif %}>
+                        <label class="form-check-label small" for="allowMultipleSubmissions">
+                            Allow Multiple Submissions
+                        </label>
+                    </div>
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" id="requirePhoto"
+                               {% if form_template.require_photo_evidence %}checked{% endif %}>
+                        <label class="form-check-label small" for="requirePhoto">
+                            Require Photo
+                        </label>
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="requireGPS"
+                               {% if form_template.require_gps_location %}checked{% endif %}>
+                        <label class="form-check-label small" for="requireGPS">
+                            Require GPS
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Field Associate Assignment -->
+            {% if can_assign_fa and field_associates %}
+            <div class="card settings-card fa-assignment-card">
+                <div class="settings-header">
+                    <i class="fas fa-user-tie"></i>
+                    <span>Assign to Field Associates</span>
+                </div>
+                <div class="settings-body">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="select_all_fas">
+                        <label class="form-check-label small fw-bold" for="select_all_fas">
+                            Select All ({{ field_associates|length }})
+                        </label>
+                    </div>
+                    <div class="fa-list">
+                        {% for fa in field_associates %}
+                        <div class="form-check">
+                            <input class="form-check-input fa-checkbox" type="checkbox"
+                                   name="field_associates[]" value="{{ fa.id }}" id="fa-{{ fa.id }}"
+                                   {% if fa.id in assigned_fa_ids %}checked{% endif %}>
+                            <label class="form-check-label small" for="fa-{{ fa.id }}">
+                                {{ fa.get_full_name }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- KoboToolbox Sync -->
+            <div class="card settings-card kobo-sync-card">
+                <div class="settings-header">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>KoboToolbox</span>
+                </div>
+                <div class="settings-body">
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="syncToKobo"
+                               {% if form_template.sync_to_kobo %}checked{% endif %}>
+                        <label class="form-check-label small" for="syncToKobo">
+                            Enable Kobo Sync
+                        </label>
+                    </div>
+
+                    {% if form_template.kobo_asset_uid %}
+                    <div class="mb-3">
+                        <span class="sync-status-badge status-{{ form_template.kobo_sync_status }}">
+                            {{ form_template.get_kobo_sync_status_display }}
+                        </span>
+                    </div>
+                    <div class="small text-muted mb-3">
+                        Last synced: {{ form_template.last_synced_at|date:"M d, Y H:i"|default:"Never" }}
+                    </div>
+                    {% if form_template.kobo_form_url %}
+                    <a href="{{ form_template.kobo_form_url }}" target="_blank" class="btn btn-sm btn-outline-success w-100 mb-2">
+                        <i class="fas fa-external-link-alt me-1"></i> Open in Kobo
+                    </a>
+                    {% endif %}
+                    <button type="button" class="btn btn-sm btn-success w-100" onclick="manualSyncToKobo({{ form_template.id }})">
+                        <i class="fas fa-sync me-1"></i> Sync Now
+                    </button>
+                    {% else %}
+                    <p class="small text-muted mb-0">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Save form as Active to sync
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Field Editor Modal -->
+<div class="modal fade" id="fieldEditorModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Edit Question</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="fieldEditorForm">
+                    <input type="hidden" id="editFieldIndex">
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label class="form-label">Question Label *</label>
+                            <input type="text" class="form-control" id="editFieldLabel" required
+                                   placeholder="Enter the question text">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Field Name *</label>
+                            <input type="text" class="form-control" id="editFieldName" required
+                                   placeholder="field_name">
+                            <small class="text-muted">No spaces</small>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Help Text / Hint</label>
+                        <textarea class="form-control" id="editFieldHelpText" rows="2"
+                                  placeholder="Optional guidance for the respondent"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="editFieldRequired">
+                            <label class="form-check-label" for="editFieldRequired">Required Question</label>
+                        </div>
+                    </div>
+                    <div id="choicesContainer" style="display:none;">
+                        <label class="form-label">Answer Choices (one per line)</label>
+                        <textarea class="form-control" id="editFieldChoices" rows="5"
+                                  placeholder="Option 1&#10;Option 2&#10;Option 3"></textarea>
+                    </div>
+                    <div id="validationContainer" style="display:none;">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Min Value</label>
+                                <input type="number" class="form-control" id="editFieldMinValue">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Max Value</label>
+                                <input type="number" class="form-control" id="editFieldMaxValue">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveFieldEdit()">
+                    <i class="fas fa-check me-1"></i> Save Question
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let formFields = [];
+let editingFieldIndex = null;
+
+// Field type icons mapping
+const fieldTypeIcons = {
+    text: 'fa-font', textarea: 'fa-align-left', note: 'fa-sticky-note',
+    number: 'fa-hashtag', decimal: 'fa-percentage', range: 'fa-sliders-h', rating: 'fa-star',
+    date: 'fa-calendar', time: 'fa-clock', datetime: 'fa-calendar-alt',
+    select: 'fa-caret-square-down', radio: 'fa-dot-circle', checkbox: 'fa-check-square', boolean: 'fa-toggle-on',
+    phone: 'fa-phone', email: 'fa-envelope',
+    image: 'fa-camera', audio: 'fa-microphone', video: 'fa-video', file: 'fa-file',
+    location: 'fa-map-marker-alt', barcode: 'fa-qrcode', signature: 'fa-signature',
+    section: 'fa-heading', group: 'fa-layer-group', calculate: 'fa-calculator',
+    rank: 'fa-sort-numeric-down', matrix: 'fa-th', cascade: 'fa-sitemap',
+    background_audio: 'fa-microphone-alt', geotrace: 'fa-route', geoshape: 'fa-draw-polygon',
+    acknowledge: 'fa-thumbs-up', hidden: 'fa-eye-slash', repeat: 'fa-redo'
+};
+
+// Load existing fields
+{% if form_fields and form_fields.count > 0 %}
+formFields = [
+    {% for field in form_fields %}
+    {
+        type: '{{ field.field_type }}',
+        label: '{{ field.field_label|escapejs }}',
+        name: '{{ field.field_name|escapejs }}',
+        required: {{ field.required|yesno:"true,false" }},
+        helpText: '{{ field.help_text|escapejs }}',
+        choices: {{ field.choices|safe|default:"[]" }},
+        validation: {
+            {% if field.min_value %}min: {{ field.min_value }},{% endif %}
+            {% if field.max_value %}max: {{ field.max_value }}{% endif %}
+        }
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+];
+{% elif form_template and form_template.form_fields|length > 0 %}
+formFields = {{ form_template.form_fields|safe }};
+{% endif %}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+    if (formFields.length > 0) {
+        renderFormCanvas();
+    }
+
+    document.querySelectorAll('.field-type-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            addFieldToCanvas(this.dataset.type);
+        });
+    });
+
+    const selectAllFAs = document.getElementById('select_all_fas');
+    if (selectAllFAs) {
+        selectAllFAs.addEventListener('change', function() {
+            document.querySelectorAll('.fa-checkbox').forEach(cb => cb.checked = this.checked);
+        });
+        document.querySelectorAll('.fa-checkbox').forEach(cb => {
+            cb.addEventListener('change', updateSelectAllState);
+        });
+        updateSelectAllState();
+    }
+});
+
+function updateSelectAllState() {
+    const total = document.querySelectorAll('.fa-checkbox').length;
+    const checked = document.querySelectorAll('.fa-checkbox:checked').length;
+    const selectAll = document.getElementById('select_all_fas');
+    if (selectAll) {
+        selectAll.checked = (total === checked);
+        selectAll.indeterminate = (checked > 0 && checked < total);
+    }
+}
+
+function addFieldToCanvas(fieldType) {
+    const field = {
+        type: fieldType,
+        label: `New ${fieldType} question`,
+        name: `field_${Date.now()}`,
+        required: false,
+        helpText: '',
+        choices: [],
+        validation: {}
+    };
+    formFields.push(field);
+    renderFormCanvas();
+    editField(formFields.length - 1);
+}
+
+function renderFormCanvas() {
+    const canvas = document.getElementById('formCanvas');
+    const countEl = document.getElementById('fieldCount');
+
+    if (formFields.length === 0) {
+        canvas.innerHTML = `
+            <div class="canvas-empty">
+                <i class="fas fa-hand-pointer"></i>
+                <h4>Start Building Your Form</h4>
+                <p>Click on question types from the left panel to add them to your form</p>
+            </div>
+        `;
+        countEl.textContent = '0 questions';
+        return;
+    }
+
+    countEl.textContent = `${formFields.length} question${formFields.length !== 1 ? 's' : ''}`;
+
+    canvas.innerHTML = formFields.map((field, index) => {
+        const icon = fieldTypeIcons[field.type] || 'fa-question';
+        const choicesHtml = field.choices && field.choices.length > 0 ? `
+            <div class="field-choices">
+                <div class="field-choices-title">Choices:</div>
+                ${field.choices.slice(0, 5).map(c => `<span class="field-choice-item">${c}</span>`).join('')}
+                ${field.choices.length > 5 ? `<span class="field-choice-item">+${field.choices.length - 5} more</span>` : ''}
+            </div>
+        ` : '';
+
+        return `
+            <div class="form-field-item ${field.required ? 'required' : ''}" data-index="${index}">
+                <div class="field-header">
+                    <div>
+                        <span class="field-type-badge">
+                            <i class="fas ${icon}"></i> ${field.type}
+                        </span>
+                        ${field.required ? '<span class="required-badge">Required</span>' : ''}
+                    </div>
+                    <div class="field-actions">
+                        <button class="btn btn-sm btn-outline-primary" onclick="editField(${index})" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteField(${index})" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="field-label">${field.label}</div>
+                <span class="field-name">${field.name}</span>
+                ${field.helpText ? `<div class="field-help">${field.helpText}</div>` : ''}
+                ${choicesHtml}
+            </div>
+        `;
+    }).join('');
+}
+
+function editField(index) {
+    editingFieldIndex = index;
+    const field = formFields[index];
+
+    document.getElementById('editFieldIndex').value = index;
+    document.getElementById('editFieldLabel').value = field.label;
+    document.getElementById('editFieldName').value = field.name;
+    document.getElementById('editFieldHelpText').value = field.helpText || '';
+    document.getElementById('editFieldRequired').checked = field.required;
+
+    const choicesContainer = document.getElementById('choicesContainer');
+    const validationContainer = document.getElementById('validationContainer');
+
+    if (['select', 'radio', 'checkbox'].includes(field.type)) {
+        choicesContainer.style.display = 'block';
+        document.getElementById('editFieldChoices').value = (field.choices || []).join('\n');
+    } else {
+        choicesContainer.style.display = 'none';
+    }
+
+    if (['number', 'decimal', 'rating', 'range'].includes(field.type)) {
+        validationContainer.style.display = 'block';
+        document.getElementById('editFieldMinValue').value = field.validation?.min || '';
+        document.getElementById('editFieldMaxValue').value = field.validation?.max || '';
+    } else {
+        validationContainer.style.display = 'none';
+    }
+
+    new bootstrap.Modal(document.getElementById('fieldEditorModal')).show();
+}
+
+function saveFieldEdit() {
+    const index = parseInt(document.getElementById('editFieldIndex').value);
+    const field = formFields[index];
+
+    field.label = document.getElementById('editFieldLabel').value;
+    field.name = document.getElementById('editFieldName').value.replace(/\s+/g, '_').toLowerCase();
+    field.helpText = document.getElementById('editFieldHelpText').value;
+    field.required = document.getElementById('editFieldRequired').checked;
+
+    if (['select', 'radio', 'checkbox'].includes(field.type)) {
+        field.choices = document.getElementById('editFieldChoices').value
+            .split('\n').filter(c => c.trim()).map(c => c.trim());
+    }
+
+    if (['number', 'decimal', 'rating', 'range'].includes(field.type)) {
+        const minVal = document.getElementById('editFieldMinValue').value;
+        const maxVal = document.getElementById('editFieldMaxValue').value;
+        field.validation = {
+            min: minVal ? parseFloat(minVal) : null,
+            max: maxVal ? parseFloat(maxVal) : null
+        };
+    }
+
+    renderFormCanvas();
+    bootstrap.Modal.getInstance(document.getElementById('fieldEditorModal')).hide();
+}
+
+function deleteField(index) {
+    if (confirm('Delete this question?')) {
+        formFields.splice(index, 1);
+        renderFormCanvas();
+    }
+}
+
+function saveFormTemplate() {
+    const formName = document.getElementById('formName').value.trim();
+    if (!formName) {
+        alert('Please enter a form name');
+        document.getElementById('formName').focus();
+        return;
+    }
+
+    const fieldMapping = {};
+    const idField = document.getElementById('mappingIdNumber').value.trim();
+    const phoneField = document.getElementById('mappingPhone').value.trim();
+    const villageField = document.getElementById('mappingVillage').value.trim();
+    if (idField) fieldMapping.id_number = idField;
+    if (phoneField) fieldMapping.phone_number = phoneField;
+    if (villageField) fieldMapping.village = villageField;
+
+    const selectedFAs = [];
+    document.querySelectorAll('.fa-checkbox:checked').forEach(cb => selectedFAs.push(cb.value));
+
+    const data = {
+        {% if form_template %}id: {{ form_template.id }},{% endif %}
+        name: formName,
+        description: document.getElementById('formDescription').value,
+        form_type: document.getElementById('formType').value,
+        status: document.getElementById('formStatus').value,
+        form_purpose: document.getElementById('formPurpose').value,
+        field_mapping: fieldMapping,
+        sync_to_kobo: document.getElementById('syncToKobo').checked,
+        allow_multiple_submissions: document.getElementById('allowMultipleSubmissions').checked,
+        require_photo_evidence: document.getElementById('requirePhoto').checked,
+        require_gps_location: document.getElementById('requireGPS').checked,
+        fields: formFields,
+        field_associates: selectedFAs
+    };
+
+    const saveBtn = document.querySelector('button[onclick="saveFormTemplate()"]');
+    const originalText = saveBtn.innerHTML;
+    saveBtn.disabled = true;
+    saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Saving...';
+
+    fetch('/forms/api/save-template/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            alert(result.message);
+            if (result.redirect_url) window.location.href = result.redirect_url;
+        } else {
+            alert(`Error: ${result.message}`);
+        }
+    })
+    .catch(error => alert(`Error: ${error.message}`))
+    .finally(() => {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalText;
+    });
+}
+
+function manualSyncToKobo(formId) {
+    if (!confirm('Sync this form to KoboToolbox?')) return;
+
+    fetch(`/forms/kobo/sync/${formId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Form synced successfully!');
+            location.reload();
+        } else {
+            alert(`Sync failed: ${data.message}`);
+        }
+    })
+    .catch(error => alert(`Error: ${error.message}`));
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function toggleFieldMapping() {
+    const purpose = document.getElementById('formPurpose').value;
+    document.getElementById('fieldMappingSection').style.display = purpose === 'general' ? 'none' : 'block';
+}
+</script>
+{% endblock %}

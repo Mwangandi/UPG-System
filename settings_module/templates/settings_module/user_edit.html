@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} - UPG Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-user-edit"></i> {{ page_title }}</h1>
+    <div>
+        <a href="{% url 'settings:user_management' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Users
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-user-edit"></i> Edit User Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="username" name="username" value="{{ user_obj.username }}" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="email" name="email" value="{{ user_obj.email }}" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="first_name" class="form-label">First Name</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" value="{{ user_obj.first_name }}">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="last_name" class="form-label">Last Name</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" value="{{ user_obj.last_name }}">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="role" class="form-label">User Role</label>
+                            <select class="form-select" id="role" name="role" onchange="toggleAssignmentFields()">
+                                {% for value, label in role_choices %}
+                                <option value="{{ value }}" {% if user_obj.role == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="password" name="password" minlength="8">
+                            <div class="form-text">Leave blank to keep current password</div>
+                        </div>
+                    </div>
+
+                    <!-- Supervisor Assignment (for Mentors) -->
+                    <div class="row" id="supervisor-section" style="{% if user_obj.role != 'mentor' %}display: none;{% endif %}">
+                        <div class="col-md-12 mb-3">
+                            <label for="supervisor" class="form-label">
+                                <i class="fas fa-user-tie text-success"></i> Supervising Field Associate
+                            </label>
+                            <select class="form-select" id="supervisor" name="supervisor">
+                                <option value="">-- Select Field Associate --</option>
+                                {% for fa in field_associates %}
+                                <option value="{{ fa.id }}" {% if user_profile and user_profile.supervisor_id == fa.id %}selected{% endif %}>
+                                    {{ fa.get_full_name|default:fa.username }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Assign a Field Associate to supervise this mentor</div>
+                        </div>
+                    </div>
+
+                    <!-- Supervised Mentors (for Field Associates) -->
+                    <div class="row" id="mentors-section" style="{% if user_obj.role != 'field_associate' %}display: none;{% endif %}">
+                        <div class="col-md-12 mb-3">
+                            <label for="supervised_mentors" class="form-label">
+                                <i class="fas fa-users text-primary"></i> Supervised Mentors
+                            </label>
+                            <select class="form-select" id="supervised_mentors" name="supervised_mentors" multiple size="8">
+                                {% for mentor in all_mentors %}
+                                <option value="{{ mentor.id }}" {% if mentor.id in supervised_mentor_ids %}selected{% endif %}>
+                                    {{ mentor.get_full_name|default:mentor.username }}
+                                    {% if mentor.profile.assigned_villages.exists %}({{ mentor.profile.assigned_villages.count }} villages){% endif %}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Hold Ctrl/Cmd to select multiple mentors to supervise</div>
+                        </div>
+                    </div>
+
+                    <!-- Village Assignments (for Mentors and Field Associates) -->
+                    <div class="row" id="villages-section" style="{% if user_obj.role not in 'mentor,field_associate' %}display: none;{% endif %}">
+                        <div class="col-md-12 mb-3">
+                            <label for="assigned_villages" class="form-label">
+                                <i class="fas fa-map-marker-alt text-success"></i> Assigned Villages
+                            </label>
+                            <select class="form-select" id="assigned_villages" name="assigned_villages" multiple size="8">
+                                {% for village in villages %}
+                                <option value="{{ village.id }}" {% if village.id in assigned_village_ids %}selected{% endif %}>
+                                    {{ village.name }} ({{ village.subcounty_obj.name|default:"Unknown" }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Hold Ctrl/Cmd to select multiple villages</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'settings:user_management' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6><i class="fas fa-info-circle"></i> User Information</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Current Status:</strong>
+                    {% if user_obj.is_active %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-danger">Inactive</span>
+                    {% endif %}
+                    {% if user_obj.is_superuser %}
+                        <span class="badge bg-warning">Admin</span>
+                    {% endif %}
+                </p>
+                <p><strong>Date Joined:</strong> {{ user_obj.date_joined|date:"M d, Y" }}</p>
+                <p><strong>Last Login:</strong>
+                    {% if user_obj.last_login %}
+                        {{ user_obj.last_login|date:"M d, Y H:i" }}
+                    {% else %}
+                        <span class="text-muted">Never</span>
+                    {% endif %}
+                </p>
+                <p><strong>Current Role:</strong> {{ user_obj.get_role_display }}</p>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6><i class="fas fa-shield-alt"></i> Role Permissions</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Module</th>
+                                <th>Access</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Dashboard</td>
+                                <td>
+                                    {% if user_obj.is_superuser %}
+                                        <i class="fas fa-check text-success"></i> Full
+                                    {% else %}
+                                        <i class="fas fa-check text-success"></i>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Programs</td>
+                                <td>
+                                    {% if user_obj.is_superuser or user_obj.role in 'ict_admin,me_staff,county_executive,county_assembly,field_associate' %}
+                                        {% if user_obj.is_superuser or user_obj.role in 'ict_admin,me_staff' %}
+                                            <i class="fas fa-check text-success"></i> Full
+                                        {% else %}
+                                            <i class="fas fa-eye text-info"></i> Read
+                                        {% endif %}
+                                    {% else %}
+                                        <i class="fas fa-times text-danger"></i>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Households</td>
+                                <td>
+                                    {% if user_obj.is_superuser or user_obj.role in 'ict_admin,me_staff,field_associate,mentor' %}
+                                        <i class="fas fa-check text-success"></i> Full
+                                    {% else %}
+                                        <i class="fas fa-times text-danger"></i>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Business Groups</td>
+                                <td>
+                                    {% if user_obj.is_superuser or user_obj.role in 'ict_admin,me_staff,field_associate,mentor' %}
+                                        <i class="fas fa-check text-success"></i> Full
+                                    {% else %}
+                                        <i class="fas fa-times text-danger"></i>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Settings</td>
+                                <td>
+                                    {% if user_obj.is_superuser or user_obj.role in 'ict_admin,me_staff' %}
+                                        <i class="fas fa-check text-success"></i> Full
+                                    {% else %}
+                                        <i class="fas fa-times text-danger"></i>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Assignments Info -->
+        {% if user_obj.role == 'mentor' or user_obj.role == 'field_associate' %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6><i class="fas fa-tasks"></i> Current Assignments</h6>
+            </div>
+            <div class="card-body">
+                {% if user_profile %}
+                    {% if user_obj.role == 'mentor' and user_profile.supervisor %}
+                    <p><strong>Supervisor:</strong><br>
+                        <i class="fas fa-user-tie text-success"></i>
+                        {{ user_profile.supervisor.get_full_name|default:user_profile.supervisor.username }}
+                    </p>
+                    {% endif %}
+
+                    {% if user_obj.role == 'field_associate' %}
+                    <p><strong>Supervised Mentors ({{ supervised_mentors_count|default:0 }}):</strong></p>
+                    {% if supervised_mentors_list %}
+                    <ul class="list-unstyled small">
+                        {% for m in supervised_mentors_list %}
+                        <li><i class="fas fa-user text-primary"></i> {{ m.get_full_name|default:m.username }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted small">No mentors supervised</p>
+                    {% endif %}
+                    {% endif %}
+
+                    <p><strong>Villages ({{ user_profile.assigned_villages.count }}):</strong></p>
+                    {% if user_profile.assigned_villages.exists %}
+                    <ul class="list-unstyled small">
+                        {% for v in user_profile.assigned_villages.all %}
+                        <li><i class="fas fa-map-marker-alt text-success"></i> {{ v.name }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted small">No villages assigned</p>
+                    {% endif %}
+                {% else %}
+                <p class="text-muted small">No profile data</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function toggleAssignmentFields() {
+    const role = document.getElementById('role').value;
+    const supervisorSection = document.getElementById('supervisor-section');
+    const mentorsSection = document.getElementById('mentors-section');
+    const villagesSection = document.getElementById('villages-section');
+
+    // Supervisor field only for mentors
+    if (role === 'mentor') {
+        supervisorSection.style.display = 'block';
+    } else {
+        supervisorSection.style.display = 'none';
+    }
+
+    // Supervised mentors field only for field associates
+    if (role === 'field_associate') {
+        mentorsSection.style.display = 'block';
+    } else {
+        mentorsSection.style.display = 'none';
+    }
+
+    // Villages for mentors and field associates
+    if (role === 'mentor' || role === 'field_associate') {
+        villagesSection.style.display = 'block';
+    } else {
+        villagesSection.style.display = 'none';
+    }
+}
+
+// Run on page load
+document.addEventListener('DOMContentLoaded', toggleAssignmentFields);
+</script>
+{% endblock %}
